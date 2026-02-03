@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메가커피 키오스크</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8f9fa;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* 홈 화면 */
+        .home-screen {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #FFD700 0%, #FFC700 50%, #FFB700 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .home-screen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .language-buttons {
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .lang-btn {
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .lang-btn:hover {
+            background-color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .home-logo-container {
+            margin-bottom: 60px;
+            animation: slideUp 0.6s ease-out;
+            z-index: 10;
+        }
+
+        .home-logo {
+            width: 200px;
+            height: 200px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .home-logo img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        .start-order-btn {
+            width: 480px;
+            height: 140px;
+            background: linear-gradient(135deg, #333 0%, #1a1a1a 100%);
+            color: #FFC700;
+            font-size: 38px;
+            font-weight: 900;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+            animation: slideUp 0.6s ease-out 0.2s backwards;
+        }
+
+        .start-order-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .start-order-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .start-order-btn:hover::before {
+            left: 100%;
+        }
+
+        .home-guide-text {
+            margin-top: 30px;
+            font-size: 22px;
+            color: rgba(0, 0, 0, 0.7);
+            font-weight: 600;
+            z-index: 10;
+            animation: slideUp 0.6s ease-out 0.4s backwards;
+        }
+
+        /* 메인 레이아웃 */
+        .main-layout {
+            display: flex;
+            height: 100vh;
+            background-color: #f8f9fa;
+        }
+
+        /* 좌측 사이드바 */
+        .sidebar {
+            width: 200px;
+            background: linear-gradient(180deg, #2d2d2d 0%, #1a1a1a 100%);
+            color: white;
+            padding: 30px 0;
+            box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .step-indicator {
+            padding: 0 20px;
+        }
+
+        .step-item {
+            padding: 18px 16px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .step-item.active {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            color: #1a1a1a;
+            font-weight: 700;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        /* 중앙 컨텐츠 */
+        .content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background-color: white;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #FFC700;
+            border-radius: 4px;
+        }
+
+        /* 우측 주문 요약 패널 */
+        .order-summary {
+            width: 420px;
+            background: #ffffff;
+            padding: 40px 30px;
+            border-left: 4px solid #FFC700;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -2px 0 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .order-summary h2 {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 28px;
+            color: #1a1a1a;
+            padding-bottom: 20px;
+            border-bottom: 4px solid #FFC700;
+        }
+
+        .order-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .order-items::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .order-items::-webkit-scrollbar-thumb {
+            background: #FFC700;
+            border-radius: 3px;
+        }
+
+        .order-item {
+            background-color: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+
+        .order-item:hover {
+            border-color: #FFC700;
+            box-shadow: 0 3px 10px rgba(255, 199, 0, 0.15);
+            background-color: #fffef0;
+        }
+
+        .order-item-name {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .order-item-options {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .order-item-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quantity-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(255, 199, 0, 0.3);
+        }
+
+        .qty-number {
+            font-size: 16px;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+            color: #1a1a1a;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+            transform: scale(1.05);
+        }
+
+        .order-total {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            padding: 24px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: 900;
+            color: white;
+        }
+
+        .total-row span:last-child {
+            color: #FFC700;
+            font-size: 28px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            height: 70px;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border: none;
+            border-radius: 14px;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+            box-shadow: 0 4px 16px rgba(255, 199, 0, 0.35);
+        }
+
+        .checkout-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 199, 0, 0.45);
+        }
+
+        .checkout-btn:disabled {
+            background: #e9ecef;
+            cursor: not-allowed;
+            box-shadow: none;
+            color: #6c757d;
+        }
+
+        /* 헤더 */
+        .content-header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-header h1 {
+            font-size: 36px;
+            font-weight: 900;
+            color: #1a1a1a;
+        }
+
+        .back-button {
+            padding: 12px 28px;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+
+        .back-button:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+            transform: translateX(-4px);
+        }
+
+        /* 카테고리 탭 */
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 14px 32px;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+
+        .category-tab:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+            transform: translateY(-2px);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border-color: #FFC700;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        /* 메뉴 그리드 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .menu-card {
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .menu-card:hover {
+            border-color: #FFC700;
+            transform: translateY(-6px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .menu-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-card:hover .menu-image img {
+            transform: scale(1.05);
+        }
+
+        .menu-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.05) 100%);
+        }
+
+        .menu-info {
+            padding: 20px;
+        }
+
+        .menu-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .menu-price {
+            font-size: 22px;
+            color: #FFC700;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+        }
+
+        .add-to-cart-btn:hover {
+            background: linear-gradient(135deg, #333 0%, #1a1a1a 100%);
+            color: #FFC700;
+            transform: scale(1.02);
+        }
+
+        /* 옵션 선택 화면 */
+        .option-screen-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .selected-menu-info {
+            text-align: center;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 24px rgba(255, 199, 0, 0.3);
+        }
+
+        .selected-menu-info h2 {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+        }
+
+        .selected-menu-info .base-price {
+            font-size: 24px;
+            color: rgba(0, 0, 0, 0.6);
+            font-weight: 600;
+        }
+
+        .option-section {
+            margin-bottom: 36px;
+        }
+
+        .option-section h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+        }
+
+        .option-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            flex: 1;
+            min-width: 160px;
+            padding: 24px;
+            background-color: white;
+            border: 3px solid #e9ecef;
+            border-radius: 16px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #495057;
+        }
+
+        .option-btn:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border-color: #FFC700;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .option-btn .label {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .option-btn .extra-price {
+            font-size: 15px;
+            color: rgba(0, 0, 0, 0.5);
+            font-weight: 600;
+        }
+
+        .option-btn.selected .extra-price {
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .final-price-box {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            color: white;
+            padding: 36px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 40px 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .final-price-box h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .final-price-box .price {
+            font-size: 48px;
+            font-weight: 900;
+            color: #FFC700;
+        }
+
+        .option-action-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .option-action-buttons button {
+            flex: 1;
+            height: 72px;
+            font-size: 22px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .cancel-btn {
+            background-color: white;
+            border: 3px solid #e9ecef !important;
+            color: #495057;
+        }
+
+        .cancel-btn:hover {
+            border-color: #495057 !important;
+            background-color: #f8f9fa;
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 199, 0, 0.4);
+        }
+
+        /* 장바구니 화면 */
+        .cart-screen-content {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .cart-items {
+            margin-bottom: 40px;
+        }
+
+        .cart-item {
+            background-color: white;
+            padding: 28px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            border: 2px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+
+        .cart-item:hover {
+            border-color: #FFC700;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.1);
+        }
+
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .cart-item-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .cart-item-price {
+            font-size: 24px;
+            font-weight: 900;
+            color: #FFC700;
+        }
+
+        .cart-item-options {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .serving-method-section {
+            margin-bottom: 40px;
+        }
+
+        .serving-method-section h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .serving-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .serving-btn {
+            flex: 1;
+            height: 120px;
+            font-size: 26px;
+            font-weight: 700;
+            background-color: white;
+            border: 3px solid #e9ecef;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: #495057;
+        }
+
+        .serving-btn:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .serving-btn.selected {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border-color: #FFC700;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .cart-total-section {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .cart-total-row .amount {
+            color: #FFC700;
+        }
+
+        .proceed-payment-btn {
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border: none;
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .proceed-payment-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 199, 0, 0.4);
+        }
+
+        /* 결제 화면 */
+        .payment-screen-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .payment-method-section {
+            margin-bottom: 40px;
+        }
+
+        .payment-method-section h3 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .payment-method-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method-btn {
+            flex: 1;
+            height: 90px;
+            font-size: 22px;
+            font-weight: 700;
+            background-color: white;
+            border: 3px solid #e9ecef;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+
+        .payment-method-btn:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+            transform: translateY(-2px);
+        }
+
+        .payment-method-btn.selected {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border-color: #FFC700;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .simple-payment-options {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .simple-payment-btn {
+            flex: 1;
+            height: 80px;
+            font-size: 19px;
+            font-weight: 700;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+
+        .simple-payment-btn:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+        }
+
+        .simple-payment-btn.selected {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border-color: #FFC700;
+            color: #1a1a1a;
+        }
+
+        .point-section {
+            margin-bottom: 40px;
+        }
+
+        .point-buttons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .point-btn {
+            flex: 1;
+            height: 80px;
+            font-size: 19px;
+            font-weight: 700;
+            background-color: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+
+        .point-btn:hover {
+            border-color: #FFC700;
+            background-color: #fffef0;
+        }
+
+        .point-btn.selected {
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border-color: #FFC700;
+            color: #1a1a1a;
+        }
+
+        .phone-input-box {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .phone-input {
+            flex: 1;
+            height: 64px;
+            padding: 0 24px;
+            font-size: 20px;
+            font-weight: 600;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .phone-input:focus {
+            outline: none;
+            border-color: #FFC700;
+            background-color: #fffef0;
+        }
+
+        .accumulate-btn {
+            padding: 0 48px;
+            height: 64px;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border: none;
+            border-radius: 12px;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+        }
+
+        .accumulate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .success-message {
+            margin-top: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            border-radius: 12px;
+            color: #155724;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .payment-summary {
+            background-color: white;
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 2px solid #e9ecef;
+        }
+
+        .payment-summary h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .payment-summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+
+        .payment-summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 24px 0 0 0;
+            font-size: 32px;
+            font-weight: 900;
+            color: #1a1a1a;
+            margin-top: 16px;
+        }
+
+        .payment-summary-total .amount {
+            color: #FFC700;
+        }
+
+        .complete-payment-btn {
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(135deg, #FFC700 0%, #FFD740 100%);
+            border: none;
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #1a1a1a;
+            box-shadow: 0 4px 12px rgba(255, 199, 0, 0.3);
+        }
+
+        .complete-payment-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 199, 0, 0.4);
+        }
+
+        /* 주문 완료 화면 */
+        .complete-screen {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 60px;
+        }
+
+        .complete-icon {
+            width: 160px;
+            height: 160px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: white;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 40px rgba(40, 167, 69, 0.3);
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .complete-message {
+            font-size: 40px;
+            font-weight: 900;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            animation: slideUp 0.5s ease-out 0.2s backwards;
+        }
+
+        .order-number {
+            font-size: 28px;
+            color: #495057;
+            margin-bottom: 40px;
+            font-weight: 600;
+            animation: slideUp 0.5s ease-out 0.3s backwards;
+        }
+
+        .order-number span {
+            color: #FFC700;
+            font-weight: 900;
+            font-size: 36px;
+        }
+
+        .complete-order-summary {
+            background-color: white;
+            padding: 32px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 32px;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            animation: slideUp 0.5s ease-out 0.4s backwards;
+        }
+
+        .complete-order-summary h3 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+            padding-bottom: 16px;
+            border-bottom: 3px solid #FFC700;
+        }
+
+        .complete-summary-item {
+            padding: 12px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .complete-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 24px 0 0 0;
+            font-size: 28px;
+            font-weight: 900;
+            color: #1a1a1a;
+            border-top: 2px solid #1a1a1a;
+            margin-top: 16px;
+        }
+
+        .complete-total .amount {
+            color: #FFC700;
+        }
+
+        .reset-message {
+            font-size: 20px;
+            color: #6c757d;
+            margin-top: 20px;
+            font-weight: 600;
+            animation: slideUp 0.5s ease-out 0.5s backwards;
+        }
+
+        .empty-cart-message {
+            text-align: center;
+            padding: 80px 20px;
+            font-size: 18px;
+            color: #adb5bd;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 1단계: 홈 화면 -->
+    <div class="screen home-screen active" id="homeScreen">
+        <div class="language-buttons">
+            <button class="lang-btn" onclick="changeLanguage('ko')">한국어</button>
+            <button class="lang-btn" onclick="changeLanguage('en')">English</button>
+            <button class="lang-btn" onclick="changeLanguage('zh')">中文</button>
+        </div>
+        
+        <div class="home-logo-container">
+            <div class="home-logo">
+                <img src="images/new_logo.png" alt="MEGA Coffee" onerror="this.parentElement.innerHTML='<div style=\'font-size:48px;font-weight:900;color:#333\'>MEGA</div>'">
+            </div>
+        </div>
+        
+        <button class="start-order-btn" onclick="goToMenuScreen()">주문하기</button>
+        
+        <div class="home-guide-text">화면을 터치하여 주문을 시작하세요</div>
+    </div>
+
+    <!-- 2단계: 메뉴 선택 -->
+    <div class="screen" id="menuScreen">
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="step-indicator">
+                    <div class="step-item active">메뉴 선택</div>
+                    <div class="step-item">옵션 설정</div>
+                    <div class="step-item">장바구니</div>
+                    <div class="step-item">결제</div>
+                    <div class="step-item">완료</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="content-header">
+                    <h1>메뉴를 선택해주세요</h1>
+                    <button class="back-button" onclick="goToHome()">← 홈으로</button>
+                </div>
+
+                <div class="category-tabs">
+                    <button class="category-tab active" data-category="all" onclick="filterCategory('all')">전체</button>
+                    <button class="category-tab" data-category="coffee" onclick="filterCategory('coffee')">커피</button>
+                    <button class="category-tab" data-category="beverage" onclick="filterCategory('beverage')">음료</button>
+                    <button class="category-tab" data-category="tea" onclick="filterCategory('tea')">티</button>
+                    <button class="category-tab" data-category="smoothie" onclick="filterCategory('smoothie')">스무디</button>
+                    <button class="category-tab" data-category="juice" onclick="filterCategory('juice')">주스</button>
+                </div>
+
+                <div class="menu-grid" id="menuGrid"></div>
+            </div>
+
+            <div class="order-summary">
+                <h2>주문 내역</h2>
+                <div class="order-items" id="orderItems">
+                    <div class="empty-cart-message">담은 메뉴가 없습니다</div>
+                </div>
+                <div class="order-total">
+                    <div class="total-row">
+                        <span>총 금액</span>
+                        <span id="totalAmount">0원</span>
+                    </div>
+                </div>
+                <button class="checkout-btn" id="checkoutBtn" onclick="goToCart()" disabled>결제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3단계: 옵션 설정 -->
+    <div class="screen" id="optionScreen">
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="step-indicator">
+                    <div class="step-item">메뉴 선택</div>
+                    <div class="step-item active">옵션 설정</div>
+                    <div class="step-item">장바구니</div>
+                    <div class="step-item">결제</div>
+                    <div class="step-item">완료</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="content-header">
+                    <h1>옵션을 선택해주세요</h1>
+                    <button class="back-button" onclick="goToMenuScreen()">← 이전으로</button>
+                </div>
+
+                <div class="option-screen-content">
+                    <div class="selected-menu-info">
+                        <h2 id="optionMenuName">메뉴 이름</h2>
+                        <div class="base-price">기본 가격: <span id="optionBasePrice">0</span>원</div>
+                    </div>
+
+                    <div class="option-section">
+                        <h3>온도 선택</h3>
+                        <div class="option-buttons">
+                            <button class="option-btn selected" onclick="selectTemperature('HOT')">
+                                <span class="label">HOT</span>
+                            </button>
+                            <button class="option-btn" onclick="selectTemperature('ICE')">
+                                <span class="label">ICE</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="option-section">
+                        <h3>샷 추가</h3>
+                        <div class="option-buttons">
+                            <button class="option-btn selected" onclick="selectShot(0)">
+                                <span class="label">추가안함</span>
+                            </button>
+                            <button class="option-btn" onclick="selectShot(1)">
+                                <span class="label">1샷</span>
+                                <span class="extra-price">+500원</span>
+                            </button>
+                            <button class="option-btn" onclick="selectShot(2)">
+                                <span class="label">2샷</span>
+                                <span class="extra-price">+1,000원</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="option-section">
+                        <h3>시럽 추가</h3>
+                        <div class="option-buttons">
+                            <button class="option-btn selected" onclick="selectSyrup('none')">
+                                <span class="label">추가안함</span>
+                            </button>
+                            <button class="option-btn" onclick="selectSyrup('바닐라')">
+                                <span class="label">바닐라</span>
+                                <span class="extra-price">+500원</span>
+                            </button>
+                            <button class="option-btn" onclick="selectSyrup('헤이즐넛')">
+                                <span class="label">헤이즐넛</span>
+                                <span class="extra-price">+500원</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="final-price-box">
+                        <h3>최종 가격</h3>
+                        <div class="price" id="finalPrice">0원</div>
+                    </div>
+
+                    <div class="option-action-buttons">
+                        <button class="cancel-btn" onclick="goToMenuScreen()">취소</button>
+                        <button class="confirm-btn" onclick="confirmOrder()">이대로 주문</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h2>주문 내역</h2>
+                <div class="order-items" id="orderItemsOption"></div>
+                <div class="order-total">
+                    <div class="total-row">
+                        <span>총 금액</span>
+                        <span id="totalAmountOption">0원</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4단계: 장바구니 -->
+    <div class="screen" id="cartScreen">
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="step-indicator">
+                    <div class="step-item">메뉴 선택</div>
+                    <div class="step-item">옵션 설정</div>
+                    <div class="step-item active">장바구니</div>
+                    <div class="step-item">결제</div>
+                    <div class="step-item">완료</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="content-header">
+                    <h1>장바구니</h1>
+                    <button class="back-button" onclick="goToMenuScreen()">← 이전으로</button>
+                </div>
+
+                <div class="cart-screen-content">
+                    <div class="cart-items" id="cartItems"></div>
+
+                    <div class="serving-method-section">
+                        <h3>이용 방식을 선택해주세요</h3>
+                        <div class="serving-buttons">
+                            <button class="serving-btn selected" onclick="selectServingMethod('dine-in')">
+                                <span>매장에서 식사</span>
+                            </button>
+                            <button class="serving-btn" onclick="selectServingMethod('takeout')">
+                                <span>포장하기</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="cart-total-section">
+                        <div class="cart-total-row">
+                            <span>총 결제 금액</span>
+                            <span class="amount" id="cartTotalAmount">0원</span>
+                        </div>
+                    </div>
+
+                    <button class="proceed-payment-btn" onclick="goToPayment()">결제하기</button>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h2>주문 내역</h2>
+                <div class="order-items" id="orderItemsCart"></div>
+                <div class="order-total">
+                    <div class="total-row">
+                        <span>총 금액</span>
+                        <span id="totalAmountCart">0원</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5단계: 결제 -->
+    <div class="screen" id="paymentScreen">
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="step-indicator">
+                    <div class="step-item">메뉴 선택</div>
+                    <div class="step-item">옵션 설정</div>
+                    <div class="step-item">장바구니</div>
+                    <div class="step-item active">결제</div>
+                    <div class="step-item">완료</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="content-header">
+                    <h1>결제</h1>
+                    <button class="back-button" onclick="goToCart()">← 이전으로</button>
+                </div>
+
+                <div class="payment-screen-content">
+                    <div class="payment-method-section">
+                        <h3>결제 방식 선택</h3>
+                        <div class="payment-method-buttons">
+                            <button class="payment-method-btn selected" onclick="selectPaymentMethod('card')">카드결제</button>
+                            <button class="payment-method-btn" onclick="selectPaymentMethod('simple')">간편결제</button>
+                            <button class="payment-method-btn" onclick="selectPaymentMethod('coupon')">쿠폰결제</button>
+                        </div>
+
+                        <div class="simple-payment-options hidden" id="simplePaymentOptions">
+                            <button class="simple-payment-btn" onclick="selectSimplePayment('naver')">네이버페이</button>
+                            <button class="simple-payment-btn" onclick="selectSimplePayment('kakao')">카카오페이</button>
+                            <button class="simple-payment-btn" onclick="selectSimplePayment('toss')">토스페이</button>
+                        </div>
+                    </div>
+
+                    <div class="point-section">
+                        <h3>포인트 적립</h3>
+                        <div class="point-buttons">
+                            <button class="point-btn" onclick="selectPointType('cjone')">CJ ONE</button>
+                            <button class="point-btn" onclick="selectPointType('megastamp')">메가커피 스탬프</button>
+                            <button class="point-btn selected" onclick="selectPointType('none')">적립 안 함</button>
+                        </div>
+
+                        <div class="phone-input-box hidden" id="phoneInputBox">
+                            <input type="tel" class="phone-input" id="phoneInput" placeholder="휴대폰 번호 입력 (- 없이)" maxlength="11">
+                            <button class="accumulate-btn" onclick="accumulatePoints()">적립하기</button>
+                        </div>
+                        <div class="success-message" id="pointSuccessMessage">✓ 포인트 적립이 완료되었습니다!</div>
+                    </div>
+
+                    <div class="payment-summary">
+                        <h3>결제 금액</h3>
+                        <div class="payment-summary-item">
+                            <span>주문 금액</span>
+                            <span id="paymentOrderAmount">0원</span>
+                        </div>
+                        <div class="payment-summary-item">
+                            <span>할인 금액</span>
+                            <span>0원</span>
+                        </div>
+                        <div class="payment-summary-total">
+                            <span>최종 결제 금액</span>
+                            <span class="amount" id="paymentFinalAmount">0원</span>
+                        </div>
+                    </div>
+
+                    <button class="complete-payment-btn" onclick="completePayment()">결제 완료</button>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h2>주문 내역</h2>
+                <div class="order-items" id="orderItemsPayment"></div>
+                <div class="order-total">
+                    <div class="total-row">
+                        <span>총 금액</span>
+                        <span id="totalAmountPayment">0원</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6단계: 주문 완료 -->
+    <div class="screen complete-screen" id="completeScreen">
+        <div class="complete-icon">✓</div>
+        <div class="complete-message">주문이 완료되었습니다!</div>
+        <div class="order-number">주문번호: <span id="orderNumber">0</span></div>
+
+        <div class="complete-order-summary">
+            <h3>주문 내역</h3>
+            <div id="completeOrderItems"></div>
+            <div class="complete-total">
+                <span>결제 금액</span>
+                <span class="amount" id="completeAmount">0원</span>
+            </div>
+            <div class="complete-summary-item" style="text-align: center; border-top: 1px solid #e9ecef; padding-top: 15px; margin-top: 15px;">
+                결제 방식: <strong id="completePaymentMethod">카드결제</strong>
+            </div>
+        </div>
+
+        <div class="reset-message">잠시 후 초기화됩니다...</div>
+    </div>
+
+    <script>
+        // 현재 선택된 언어
+        let currentLanguage = 'ko';
+
+        // 다국어 데이터
+        const translations = {
+            ko: {
+                startOrder: '주문하기',
+                touchToStart: '화면을 터치하여 주문을 시작하세요',
+                menuSelection: '메뉴 선택',
+                optionSetting: '옵션 설정',
+                cart: '장바구니',
+                payment: '결제',
+                complete: '완료',
+                backToHome: '홈으로',
+                backToPrevious: '이전으로',
+                selectMenu: '메뉴를 선택해주세요',
+                selectOption: '옵션을 선택해주세요',
+                orderSummary: '주문 내역',
+                noItems: '담은 메뉴가 없습니다',
+                totalAmount: '총 금액',
+                checkout: '결제하기',
+                all: '전체',
+                coffee: '커피',
+                beverage: '음료',
+                tea: '티',
+                smoothie: '스무디',
+                juice: '주스',
+                addToCart: '담기',
+                basePrice: '기본 가격',
+                tempSelect: '온도 선택',
+                hot: 'HOT',
+                ice: 'ICE',
+                shotAdd: '샷 추가',
+                noAdd: '추가안함',
+                shot1: '1샷',
+                shot2: '2샷',
+                syrupAdd: '시럽 추가',
+                vanilla: '바닐라',
+                hazelnut: '헤이즐넛',
+                finalPrice: '최종 가격',
+                cancel: '취소',
+                confirm: '이대로 주문',
+                emptyCart: '장바구니가 비어있습니다',
+                servingMethod: '이용 방식을 선택해주세요',
+                dineIn: '매장에서 식사',
+                takeout: '포장하기',
+                totalPayment: '총 결제 금액',
+                proceed: '결제하기',
+                paymentMethod: '결제 방식 선택',
+                cardPayment: '카드결제',
+                simplePayment: '간편결제',
+                couponPayment: '쿠폰결제',
+                naverPay: '네이버페이',
+                kakaoPay: '카카오페이',
+                tossPay: '토스페이',
+                pointAccumulate: '포인트 적립',
+                noAccumulate: '적립 안 함',
+                phoneNumber: '휴대폰 번호 입력 (- 없이)',
+                accumulate: '적립하기',
+                pointSuccess: '✓ 포인트 적립이 완료되었습니다!',
+                paymentAmount: '결제 금액',
+                orderAmount: '주문 금액',
+                discountAmount: '할인 금액',
+                finalPaymentAmount: '최종 결제 금액',
+                completePayment: '결제 완료',
+                orderComplete: '주문이 완료되었습니다!',
+                orderNumber: '주문번호',
+                paymentMethodLabel: '결제 방식',
+                resetMessage: '잠시 후 초기화됩니다...',
+                won: '원',
+                delete: '삭제'
+            },
+            en: {
+                startOrder: 'ORDER',
+                touchToStart: 'Touch the screen to start your order',
+                menuSelection: 'Menu',
+                optionSetting: 'Options',
+                cart: 'Cart',
+                payment: 'Payment',
+                complete: 'Complete',
+                backToHome: 'Home',
+                backToPrevious: 'Back',
+                selectMenu: 'Select your menu',
+                selectOption: 'Select options',
+                orderSummary: 'Order Summary',
+                noItems: 'No items in cart',
+                totalAmount: 'Total',
+                checkout: 'Checkout',
+                all: 'All',
+                coffee: 'Coffee',
+                beverage: 'Beverage',
+                tea: 'Tea',
+                smoothie: 'Smoothie',
+                juice: 'Juice',
+                addToCart: 'Add',
+                basePrice: 'Base Price',
+                tempSelect: 'Temperature',
+                hot: 'HOT',
+                ice: 'ICE',
+                shotAdd: 'Extra Shot',
+                noAdd: 'None',
+                shot1: '1 Shot',
+                shot2: '2 Shots',
+                syrupAdd: 'Syrup',
+                vanilla: 'Vanilla',
+                hazelnut: 'Hazelnut',
+                finalPrice: 'Final Price',
+                cancel: 'Cancel',
+                confirm: 'Confirm',
+                emptyCart: 'Your cart is empty',
+                servingMethod: 'Select serving method',
+                dineIn: 'Dine In',
+                takeout: 'Take Out',
+                totalPayment: 'Total Payment',
+                proceed: 'Proceed',
+                paymentMethod: 'Payment Method',
+                cardPayment: 'Card',
+                simplePayment: 'Easy Pay',
+                couponPayment: 'Coupon',
+                naverPay: 'Naver Pay',
+                kakaoPay: 'Kakao Pay',
+                tossPay: 'Toss Pay',
+                pointAccumulate: 'Points',
+                noAccumulate: 'No Points',
+                phoneNumber: 'Phone Number',
+                accumulate: 'Accumulate',
+                pointSuccess: '✓ Points accumulated successfully!',
+                paymentAmount: 'Payment',
+                orderAmount: 'Order',
+                discountAmount: 'Discount',
+                finalPaymentAmount: 'Final Amount',
+                completePayment: 'Complete',
+                orderComplete: 'Order Complete!',
+                orderNumber: 'Order #',
+                paymentMethodLabel: 'Payment',
+                resetMessage: 'Resetting soon...',
+                won: '',
+                delete: 'Delete'
+            },
+            zh: {
+                startOrder: '开始点餐',
+                touchToStart: '触摸屏幕开始点餐',
+                menuSelection: '选择菜单',
+                optionSetting: '选项设置',
+                cart: '购物车',
+                payment: '付款',
+                complete: '完成',
+                backToHome: '返回首页',
+                backToPrevious: '返回',
+                selectMenu: '请选择菜单',
+                selectOption: '请选择选项',
+                orderSummary: '订单详情',
+                noItems: '购物车是空的',
+                totalAmount: '总金额',
+                checkout: '结账',
+                all: '全部',
+                coffee: '咖啡',
+                beverage: '饮料',
+                tea: '茶',
+                smoothie: '冰沙',
+                juice: '果汁',
+                addToCart: '添加',
+                basePrice: '基础价格',
+                tempSelect: '温度选择',
+                hot: '热饮',
+                ice: '冰饮',
+                shotAdd: '加浓缩',
+                noAdd: '不加',
+                shot1: '1份',
+                shot2: '2份',
+                syrupAdd: '糖浆',
+                vanilla: '香草',
+                hazelnut: '榛果',
+                finalPrice: '最终价格',
+                cancel: '取消',
+                confirm: '确认',
+                emptyCart: '购物车是空的',
+                servingMethod: '请选择用餐方式',
+                dineIn: '店内用餐',
+                takeout: '打包带走',
+                totalPayment: '总付款金额',
+                proceed: '去付款',
+                paymentMethod: '付款方式',
+                cardPayment: '刷卡',
+                simplePayment: '简易支付',
+                couponPayment: '优惠券',
+                naverPay: 'Naver Pay',
+                kakaoPay: 'Kakao Pay',
+                tossPay: 'Toss Pay',
+                pointAccumulate: '积分',
+                noAccumulate: '不积分',
+                phoneNumber: '输入手机号码',
+                accumulate: '积分',
+                pointSuccess: '✓ 积分累积成功！',
+                paymentAmount: '付款',
+                orderAmount: '订单',
+                discountAmount: '折扣',
+                finalPaymentAmount: '最终金额',
+                completePayment: '完成付款',
+                orderComplete: '订单完成！',
+                orderNumber: '订单号',
+                paymentMethodLabel: '付款方式',
+                resetMessage: '即将重置...',
+                won: '韩元',
+                delete: '删除'
+            }
+        };
+
+        // 언어 변경 함수
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updateAllTexts();
+        }
+
+        // 모든 텍스트 업데이트
+        function updateAllTexts() {
+            const t = translations[currentLanguage];
+            
+            // 홈 화면
+            document.querySelector('.start-order-btn').textContent = t.startOrder;
+            document.querySelector('.home-guide-text').textContent = t.touchToStart;
+            
+            // 사이드바 단계
+            const stepItems = document.querySelectorAll('.step-item');
+            if (stepItems.length >= 5) {
+                stepItems[0].textContent = t.menuSelection;
+                stepItems[1].textContent = t.optionSetting;
+                stepItems[2].textContent = t.cart;
+                stepItems[3].textContent = t.payment;
+                stepItems[4].textContent = t.complete;
+            }
+            
+            // 주문 요약
+            document.querySelectorAll('.order-summary h2').forEach(el => {
+                el.textContent = t.orderSummary;
+            });
+            
+            document.querySelectorAll('.total-row span:first-child').forEach(el => {
+                el.textContent = t.totalAmount;
+            });
+            
+            // 버튼들
+            const checkoutBtns = document.querySelectorAll('.checkout-btn');
+            checkoutBtns.forEach(btn => {
+                if (!btn.disabled) btn.textContent = t.checkout;
+            });
+            
+            // 메뉴 화면
+            document.querySelector('#menuScreen .content-header h1').textContent = t.selectMenu;
+            document.querySelector('#menuScreen .back-button').innerHTML = `← ${t.backToHome}`;
+            
+            // 카테고리 탭
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            if (categoryTabs.length >= 6) {
+                categoryTabs[0].textContent = t.all;
+                categoryTabs[1].textContent = t.coffee;
+                categoryTabs[2].textContent = t.beverage;
+                categoryTabs[3].textContent = t.tea;
+                categoryTabs[4].textContent = t.smoothie;
+                categoryTabs[5].textContent = t.juice;
+            }
+            
+            // 옵션 화면
+            document.querySelector('#optionScreen .content-header h1').textContent = t.selectOption;
+            document.querySelector('#optionScreen .back-button').innerHTML = `← ${t.backToPrevious}`;
+            
+            // 장바구니 화면
+            document.querySelector('#cartScreen .content-header h1').textContent = t.cart;
+            document.querySelector('#cartScreen .back-button').innerHTML = `← ${t.backToPrevious}`;
+            
+            // 결제 화면
+            document.querySelector('#paymentScreen .content-header h1').textContent = t.payment;
+            document.querySelector('#paymentScreen .back-button').innerHTML = `← ${t.backToPrevious}`;
+            
+            // 현재 화면에 따라 추가 업데이트
+            const currentScreen = document.querySelector('.screen.active');
+            if (currentScreen) {
+                if (currentScreen.id === 'menuScreen') {
+                    renderMenuGrid(document.querySelector('.category-tab.active')?.getAttribute('data-category') || 'all');
+                } else if (currentScreen.id === 'optionScreen') {
+                    updateOptionScreenTexts();
+                } else if (currentScreen.id === 'cartScreen') {
+                    updateCartScreenTexts();
+                } else if (currentScreen.id === 'paymentScreen') {
+                    updatePaymentScreenTexts();
+                }
+            }
+            
+            updateOrderSummary();
+        }
+
+        // 메뉴 데이터 (이미지 파일명과 매칭)
+        const menuData = {
+            coffee: [
+                { id: 1, name: "아메리카노", price: 2500, category: "coffee", image: "(ICE)메가리카노.jpg" },
+                { id: 2, name: "카페라떼", price: 3500, category: "coffee", image: "왕메가카페라떼.jpg" },
+                { id: 3, name: "카라멜 라떼", price: 4500, category: "coffee", image: null },
+                { id: 4, name: "바닐라 라떼", price: 4300, category: "coffee", image: "디카페인 라이트 바닐라 아몬드라떼.jpg" },
+                { id: 5, name: "카페 모카", price: 4800, category: "coffee", image: "디카페인 카페모카.jpg" },
+                { id: 6, name: "디카페인 라떼", price: 4000, category: "coffee", image: "디카페인 왕메가카페라떼.jpg" },
+                { id: 7, name: "헛개리카노 HOT", price: 3000, category: "coffee", image: "(핫)헛개리카노.jpg" },
+                { id: 8, name: "헛개리카노 ICE", price: 3000, category: "coffee", image: "(ICE)헛개리카노.jpg" },
+                { id: 9, name: "할메가커피", price: 2800, category: "coffee", image: "(ICE)할메가커피.jpg" },
+                { id: 10, name: "할메가미숫커피", price: 3500, category: "coffee", image: "할메가미숫커피.jpg" }
+            ],
+            beverage: [
+                { id: 11, name: "딸기 라떼", price: 5000, category: "beverage", image: "딸기라떼.jpg" },
+                { id: 12, name: "초코 라떼", price: 4500, category: "beverage", image: "아이스초코.jpg" },
+                { id: 13, name: "고구마 라떼", price: 4800, category: "beverage", image: "고구마라떼.jpg" },
+                { id: 14, name: "녹차 라떼", price: 4500, category: "beverage", image: "녹차라떼.jpg" },
+                { id: 15, name: "흑당버블 라떼", price: 5500, category: "beverage", image: "흑당버블라떼.jpg" },
+                { id: 16, name: "연유 라떼", price: 4200, category: "beverage", image: "연유라떼.jpg" },
+                { id: 17, name: "초코젤라또 말차라떼", price: 5500, category: "beverage", image: "초코젤라또 말차라떼.jpg" }
+            ],
+            tea: [
+                { id: 18, name: "유자차", price: 4000, category: "tea", image: null },
+                { id: 19, name: "레몬차", price: 4000, category: "tea", image: null },
+                { id: 20, name: "유자생강차", price: 4200, category: "tea", image: "유자생강차.png" },
+                { id: 21, name: "왕메가 사과유자", price: 4500, category: "tea", image: "왕메가사과유자.jpg" },
+                { id: 22, name: "상큼 리치티", price: 4300, category: "tea", image: "(ICE)상큼 리치티.jpg" }
+            ],
+            smoothie: [
+                { id: 23, name: "쿠키 프라페", price: 5500, category: "smoothie", image: "쿠키프라페.jpg" },
+                { id: 24, name: "블루베리 요거트 스무디", price: 5200, category: "smoothie", image: "블루베리요거트스무디.jpg" },
+                { id: 25, name: "누룽지 바삭 프라페", price: 5800, category: "smoothie", image: "누룽누룽 바삭 프라페.jpg" },
+                { id: 26, name: "피넛버터 초코 프라페", price: 5700, category: "smoothie", image: "피넛버터 초코 프라페.jpg" },
+                { id: 27, name: "추억의 삼색 아이스 프라페", price: 5400, category: "smoothie", image: "추억의 삼색 아이스 프라페.png" },
+                { id: 28, name: "고구마 크림브륄레 슈페너", price: 5900, category: "smoothie", image: "고구마마 크림브륄레 슈페너.png" }
+            ],
+            juice: [
+                { id: 29, name: "골드 키위 주스", price: 5000, category: "juice", image: "골드키위주스.jpg" },
+                { id: 30, name: "블루베리 플럼 주스", price: 5200, category: "juice", image: "블루베리플럼주스.jpg" },
+                { id: 31, name: "제로 부스트 에이드", price: 4500, category: "juice", image: "제로 부스트 에이드.jpg" },
+                { id: 32, name: "제로 체리콜라", price: 4000, category: "juice", image: "제로 체리콜라.jpg" },
+                { id: 33, name: "골 톡톡 젤리스무디", price: 5300, category: "juice", image: "골 톡톡 젤리스무디.jpg" }
+            ]
+        };
+
+        // 전역 상태 관리
+        let cart = [];
+        let currentMenu = null;
+        let currentOptions = {
+            temperature: 'HOT',
+            shot: 0,
+            syrup: 'none'
+        };
+        let servingMethod = 'dine-in';
+        let paymentMethod = 'card';
+        let simplePaymentType = null;
+        let pointType = 'none';
+
+        // 화면 전환 함수
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToHome() {
+            showScreen('homeScreen');
+            resetOrder();
+        }
+
+        function goToMenuScreen() {
+            showScreen('menuScreen');
+            renderMenuGrid('all');
+            updateOrderSummary();
+        }
+
+        function goToCart() {
+            const t = translations[currentLanguage];
+            if (cart.length === 0) {
+                alert(t.emptyCart);
+                return;
+            }
+            showScreen('cartScreen');
+            renderCartItems();
+            updateCartScreenTexts();
+            updateOrderSummary();
+        }
+
+        function goToPayment() {
+            showScreen('paymentScreen');
+            updatePaymentAmounts();
+            updatePaymentScreenTexts();
+            updateOrderSummary();
+        }
+
+        // 메뉴 그리드 렌더링
+        function renderMenuGrid(category) {
+            const t = translations[currentLanguage];
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            let menusToShow = [];
+            if (category === 'all') {
+                Object.values(menuData).forEach(categoryMenus => {
+                    menusToShow = menusToShow.concat(categoryMenus);
+                });
+            } else {
+                menusToShow = menuData[category] || [];
+            }
+
+            menusToShow.forEach(menu => {
+                const menuCard = document.createElement('div');
+                menuCard.className = 'menu-card';
+                
+                const imagePath = menu.image ? `images/${menu.image}` : '';
+                const imageHTML = menu.image 
+                    ? `<img src="${imagePath}" alt="${menu.name}" onerror="this.parentElement.style.background='linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)'; this.style.display='none';">`
+                    : '';
+                
+                menuCard.innerHTML = `
+                    <div class="menu-image">${imageHTML}</div>
+                    <div class="menu-info">
+                        <div class="menu-name">${menu.name}</div>
+                        <div class="menu-price">${menu.price.toLocaleString()}${t.won}</div>
+                        <button class="add-to-cart-btn" onclick="openOptionScreen(${menu.id})">${t.addToCart}</button>
+                    </div>
+                `;
+                menuGrid.appendChild(menuCard);
+            });
+        }
+
+        // 카테고리 필터링
+        function filterCategory(category) {
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderMenuGrid(category);
+        }
+
+        // 옵션 화면 열기
+        function openOptionScreen(menuId) {
+            let menu = null;
+            Object.values(menuData).forEach(categoryMenus => {
+                const found = categoryMenus.find(m => m.id === menuId);
+                if (found) menu = found;
+            });
+
+            if (!menu) return;
+
+            currentMenu = menu;
+            currentOptions = {
+                temperature: 'HOT',
+                shot: 0,
+                syrup: 'none'
+            };
+
+            document.getElementById('optionMenuName').textContent = menu.name;
+            document.getElementById('optionBasePrice').textContent = menu.price.toLocaleString();
+            
+            // 옵션 버튼 초기화
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelectorAll('.option-section')[0].querySelectorAll('.option-btn')[0].classList.add('selected'); // HOT
+            document.querySelectorAll('.option-section')[1].querySelectorAll('.option-btn')[0].classList.add('selected'); // 샷 추가안함
+            document.querySelectorAll('.option-section')[2].querySelectorAll('.option-btn')[0].classList.add('selected'); // 시럽 추가안함
+
+            updateFinalPrice();
+            showScreen('optionScreen');
+            updateOptionScreenTexts();
+            updateOrderSummary();
+        }
+
+        // 옵션 화면 텍스트 업데이트
+        function updateOptionScreenTexts() {
+            const t = translations[currentLanguage];
+            
+            // 기본 가격 레이블
+            const basePriceEl = document.querySelector('.selected-menu-info .base-price');
+            if (basePriceEl) {
+                const price = document.getElementById('optionBasePrice').textContent;
+                basePriceEl.innerHTML = `${t.basePrice}: <span id="optionBasePrice">${price}</span>${t.won}`;
+            }
+            
+            // 섹션 제목
+            const sections = document.querySelectorAll('.option-section h3');
+            if (sections.length >= 3) {
+                sections[0].textContent = t.tempSelect;
+                sections[1].textContent = t.shotAdd;
+                sections[2].textContent = t.syrupAdd;
+            }
+            
+            // 옵션 버튼 텍스트
+            const tempButtons = document.querySelectorAll('.option-section')[0].querySelectorAll('.option-btn .label');
+            if (tempButtons.length >= 2) {
+                tempButtons[0].textContent = t.hot;
+                tempButtons[1].textContent = t.ice;
+            }
+            
+            const shotButtons = document.querySelectorAll('.option-section')[1].querySelectorAll('.option-btn');
+            if (shotButtons.length >= 3) {
+                shotButtons[0].querySelector('.label').textContent = t.noAdd;
+                shotButtons[1].querySelector('.label').textContent = t.shot1;
+                shotButtons[2].querySelector('.label').textContent = t.shot2;
+            }
+            
+            const syrupButtons = document.querySelectorAll('.option-section')[2].querySelectorAll('.option-btn');
+            if (syrupButtons.length >= 3) {
+                syrupButtons[0].querySelector('.label').textContent = t.noAdd;
+                syrupButtons[1].querySelector('.label').textContent = t.vanilla;
+                syrupButtons[2].querySelector('.label').textContent = t.hazelnut;
+            }
+            
+            // 최종 가격
+            document.querySelector('.final-price-box h3').textContent = t.finalPrice;
+            
+            // 액션 버튼
+            document.querySelector('.cancel-btn').textContent = t.cancel;
+            document.querySelector('.confirm-btn').textContent = t.confirm;
+        }
+
+        // 온도 선택
+        function selectTemperature(temp) {
+            currentOptions.temperature = temp;
+            document.querySelectorAll('.option-section')[0].querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.option-btn').classList.add('selected');
+            updateFinalPrice();
+        }
+
+        // 샷 선택
+        function selectShot(shots) {
+            currentOptions.shot = shots;
+            document.querySelectorAll('.option-section')[1].querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.option-btn').classList.add('selected');
+            updateFinalPrice();
+        }
+
+        // 시럽 선택
+        function selectSyrup(syrup) {
+            currentOptions.syrup = syrup;
+            document.querySelectorAll('.option-section')[2].querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.option-btn').classList.add('selected');
+            updateFinalPrice();
+        }
+
+        // 최종 가격 계산
+        function updateFinalPrice() {
+            if (!currentMenu) return;
+            
+            const t = translations[currentLanguage];
+            let finalPrice = currentMenu.price;
+            finalPrice += currentOptions.shot * 500;
+            if (currentOptions.syrup !== 'none') {
+                finalPrice += 500;
+            }
+
+            document.getElementById('finalPrice').textContent = finalPrice.toLocaleString() + t.won;
+        }
+
+        // 주문 확정
+        function confirmOrder() {
+            if (!currentMenu) return;
+
+            const orderItem = {
+                id: Date.now(),
+                menu: currentMenu,
+                options: { ...currentOptions },
+                quantity: 1,
+                price: calculateItemPrice(currentMenu, currentOptions)
+            };
+
+            cart.push(orderItem);
+            currentMenu = null;
+            goToMenuScreen();
+        }
+
+        // 항목 가격 계산
+        function calculateItemPrice(menu, options) {
+            let price = menu.price;
+            price += options.shot * 500;
+            if (options.syrup !== 'none') {
+                price += 500;
+            }
+            return price;
+        }
+
+        // 주문 요약 업데이트
+        function updateOrderSummary() {
+            const t = translations[currentLanguage];
+            const containers = [
+                'orderItems',
+                'orderItemsOption',
+                'orderItemsCart',
+                'orderItemsPayment'
+            ];
+
+            containers.forEach(containerId => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+
+                if (cart.length === 0) {
+                    container.innerHTML = `<div class="empty-cart-message">${t.noItems}</div>`;
+                } else {
+                    container.innerHTML = '';
+                    cart.forEach(item => {
+                        const orderItem = document.createElement('div');
+                        orderItem.className = 'order-item';
+                        
+                        const optionsText = [];
+                        if (item.options.temperature) optionsText.push(item.options.temperature);
+                        if (item.options.shot > 0) optionsText.push(`${t.shot1.replace('1', item.options.shot)}`);
+                        if (item.options.syrup !== 'none') optionsText.push(`${item.options.syrup} ${t.syrupAdd}`);
+
+                        orderItem.innerHTML = `
+                            <div class="order-item-name">${item.menu.name}</div>
+                            <div class="order-item-options">${optionsText.join(' / ')}</div>
+                            <div class="order-item-controls">
+                                <div class="quantity-controls">
+                                    <button class="qty-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                                    <span class="qty-number">${item.quantity}</span>
+                                    <button class="qty-btn" onclick="increaseQuantity(${item.id})">+</button>
+                                </div>
+                                <button class="delete-btn" onclick="removeFromCart(${item.id})">${t.delete}</button>
+                            </div>
+                        `;
+                        container.appendChild(orderItem);
+                    });
+                }
+            });
+
+            updateTotalAmount();
+        }
+
+        // 총 금액 업데이트
+        function updateTotalAmount() {
+            const t = translations[currentLanguage];
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const totalElements = [
+                'totalAmount',
+                'totalAmountOption',
+                'totalAmountCart',
+                'totalAmountPayment'
+            ];
+
+            totalElements.forEach(elementId => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.textContent = total.toLocaleString() + t.won;
+                }
+            });
+
+            // 결제하기 버튼 활성화/비활성화
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            if (checkoutBtn) {
+                checkoutBtn.disabled = cart.length === 0;
+                if (!checkoutBtn.disabled) {
+                    checkoutBtn.textContent = t.checkout;
+                }
+            }
+        }
+
+        // 장바구니 화면 텍스트 업데이트
+        function updateCartScreenTexts() {
+            const t = translations[currentLanguage];
+            
+            document.querySelector('.serving-method-section h3').textContent = t.servingMethod;
+            
+            const servingButtons = document.querySelectorAll('.serving-btn span');
+            if (servingButtons.length >= 2) {
+                servingButtons[0].textContent = t.dineIn;
+                servingButtons[1].textContent = t.takeout;
+            }
+            
+            document.querySelector('.cart-total-row span:first-child').textContent = t.totalPayment;
+            document.querySelector('.proceed-payment-btn').textContent = t.proceed;
+        }
+
+        // 결제 화면 텍스트 업데이트
+        function updatePaymentScreenTexts() {
+            const t = translations[currentLanguage];
+            
+            document.querySelector('.payment-method-section h3').textContent = t.paymentMethod;
+            
+            const paymentButtons = document.querySelectorAll('.payment-method-btn');
+            if (paymentButtons.length >= 3) {
+                paymentButtons[0].textContent = t.cardPayment;
+                paymentButtons[1].textContent = t.simplePayment;
+                paymentButtons[2].textContent = t.couponPayment;
+            }
+            
+            const simplePayButtons = document.querySelectorAll('.simple-payment-btn');
+            if (simplePayButtons.length >= 3) {
+                simplePayButtons[0].textContent = t.naverPay;
+                simplePayButtons[1].textContent = t.kakaoPay;
+                simplePayButtons[2].textContent = t.tossPay;
+            }
+            
+            document.querySelector('.point-section h3').textContent = t.pointAccumulate;
+            
+            const pointButtons = document.querySelectorAll('.point-btn');
+            if (pointButtons.length >= 3) {
+                pointButtons[2].textContent = t.noAccumulate;
+            }
+            
+            const phoneInput = document.getElementById('phoneInput');
+            if (phoneInput) {
+                phoneInput.placeholder = t.phoneNumber;
+            }
+            
+            document.querySelector('.accumulate-btn').textContent = t.accumulate;
+            document.getElementById('pointSuccessMessage').textContent = t.pointSuccess;
+            
+            document.querySelector('.payment-summary h3').textContent = t.paymentAmount;
+            
+            const summaryItems = document.querySelectorAll('.payment-summary-item span:first-child');
+            if (summaryItems.length >= 2) {
+                summaryItems[0].textContent = t.orderAmount;
+                summaryItems[1].textContent = t.discountAmount;
+            }
+            
+            document.querySelector('.payment-summary-total span:first-child').textContent = t.finalPaymentAmount;
+            document.querySelector('.complete-payment-btn').textContent = t.completePayment;
+        }
+
+        // 수량 증가
+        function increaseQuantity(itemId) {
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                item.quantity++;
+                updateOrderSummary();
+            }
+        }
+
+        // 수량 감소
+        function decreaseQuantity(itemId) {
+            const item = cart.find(i => i.id === itemId);
+            if (item && item.quantity > 1) {
+                item.quantity--;
+                updateOrderSummary();
+            }
+        }
+
+        // 장바구니에서 삭제
+        function removeFromCart(itemId) {
+            cart = cart.filter(i => i.id !== itemId);
+            updateOrderSummary();
+            
+            const currentScreenId = document.querySelector('.screen.active').id;
+            if (currentScreenId === 'cartScreen') {
+                renderCartItems();
+            }
+        }
+
+        // 장바구니 화면 렌더링
+        function renderCartItems() {
+            const t = translations[currentLanguage];
+            const cartItems = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                cartItems.innerHTML = `<div class="empty-cart-message">${t.emptyCart}</div>`;
+                return;
+            }
+
+            cartItems.innerHTML = '';
+            cart.forEach(item => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                
+                const optionsText = [];
+                if (item.options.temperature) optionsText.push(item.options.temperature);
+                if (item.options.shot > 0) optionsText.push(`${t.shot1.replace('1', item.options.shot)}`);
+                if (item.options.syrup !== 'none') optionsText.push(`${item.options.syrup} ${t.syrupAdd}`);
+
+                const itemTotal = item.price * item.quantity;
+
+                cartItem.innerHTML = `
+                    <div class="cart-item-header">
+                        <div class="cart-item-name">${item.menu.name}</div>
+                        <div class="cart-item-price">${itemTotal.toLocaleString()}${t.won}</div>
+                    </div>
+                    <div class="cart-item-options">${optionsText.join(' / ')}</div>
+                    <div class="cart-item-controls">
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="decreaseQuantity(${item.id})">-</button>
+                            <span class="qty-number">${item.quantity}</span>
+                            <button class="qty-btn" onclick="increaseQuantity(${item.id})">+</button>
+                        </div>
+                        <button class="delete-btn" onclick="removeFromCart(${item.id})">${t.delete}</button>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartTotalAmount').textContent = total.toLocaleString() + t.won;
+        }
+
+        // 이용 방식 선택
+        function selectServingMethod(method) {
+            servingMethod = method;
+            document.querySelectorAll('.serving-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.serving-btn').classList.add('selected');
+        }
+
+        // 결제 방식 선택
+        function selectPaymentMethod(method) {
+            paymentMethod = method;
+            document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            const simplePaymentOptions = document.getElementById('simplePaymentOptions');
+            if (method === 'simple') {
+                simplePaymentOptions.classList.remove('hidden');
+            } else {
+                simplePaymentOptions.classList.add('hidden');
+            }
+        }
+
+        // 간편결제 선택
+        function selectSimplePayment(type) {
+            simplePaymentType = type;
+            document.querySelectorAll('.simple-payment-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.simple-payment-btn').classList.add('selected');
+        }
+
+        // 포인트 유형 선택
+        function selectPointType(type) {
+            pointType = type;
+            document.querySelectorAll('.point-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            const phoneInputBox = document.getElementById('phoneInputBox');
+            const successMessage = document.getElementById('pointSuccessMessage');
+            
+            if (type === 'none') {
+                phoneInputBox.classList.add('hidden');
+                successMessage.classList.remove('show');
+            } else {
+                phoneInputBox.classList.remove('hidden');
+                successMessage.classList.remove('show');
+            }
+        }
+
+        // 포인트 적립
+        function accumulatePoints() {
+            const t = translations[currentLanguage];
+            const phoneInput = document.getElementById('phoneInput');
+            const phone = phoneInput.value.replace(/[^0-9]/g, '');
+            
+            if (phone.length !== 11) {
+                const messages = {
+                    ko: '휴대폰 번호를 정확히 입력해주세요 (11자리)',
+                    en: 'Please enter a valid phone number (11 digits)',
+                    zh: '请输入正确的手机号码（11位数字）'
+                };
+                alert(messages[currentLanguage]);
+                return;
+            }
+
+            document.getElementById('pointSuccessMessage').classList.add('show');
+            phoneInput.value = '';
+        }
+
+        // 결제 금액 업데이트
+        function updatePaymentAmounts() {
+            const t = translations[currentLanguage];
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('paymentOrderAmount').textContent = total.toLocaleString() + t.won;
+            document.getElementById('paymentFinalAmount').textContent = total.toLocaleString() + t.won;
+        }
+
+        // 결제 완료
+        function completePayment() {
+            const t = translations[currentLanguage];
+            if (cart.length === 0) {
+                alert(t.emptyCart);
+                return;
+            }
+
+            const orderNumber = Math.floor(Math.random() * 900) + 100;
+            document.getElementById('orderNumber').textContent = orderNumber;
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('completeAmount').textContent = total.toLocaleString() + t.won;
+
+            let paymentMethodText = t.cardPayment;
+            if (paymentMethod === 'simple' && simplePaymentType) {
+                const paymentNames = {
+                    'naver': t.naverPay,
+                    'kakao': t.kakaoPay,
+                    'toss': t.tossPay
+                };
+                paymentMethodText = paymentNames[simplePaymentType];
+            } else if (paymentMethod === 'coupon') {
+                paymentMethodText = t.couponPayment;
+            }
+            document.getElementById('completePaymentMethod').textContent = paymentMethodText;
+
+            const completeOrderItems = document.getElementById('completeOrderItems');
+            completeOrderItems.innerHTML = '';
+            cart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'complete-summary-item';
+                itemDiv.textContent = `${item.menu.name} x ${item.quantity}`;
+                completeOrderItems.appendChild(itemDiv);
+            });
+
+            // 완료 화면 텍스트 업데이트
+            document.querySelector('.complete-message').textContent = t.orderComplete;
+            document.querySelector('.order-number').innerHTML = `${t.orderNumber}: <span id="orderNumber">${orderNumber}</span>`;
+            document.querySelector('.complete-order-summary h3').textContent = t.orderSummary;
+            document.querySelector('.complete-total span:first-child').textContent = t.paymentAmount;
+            document.querySelector('.reset-message').textContent = t.resetMessage;
+            
+            const paymentMethodLabel = document.querySelector('.complete-summary-item[style*="border-top"]');
+            if (paymentMethodLabel) {
+                paymentMethodLabel.innerHTML = `${t.paymentMethodLabel}: <strong id="completePaymentMethod">${paymentMethodText}</strong>`;
+            }
+
+            showScreen('completeScreen');
+
+            // 5초 후 자동 초기화
+            setTimeout(() => {
+                goToHome();
+            }, 5000);
+        }
+
+        // 주문 초기화
+        function resetOrder() {
+            cart = [];
+            currentMenu = null;
+            currentOptions = {
+                temperature: 'HOT',
+                shot: 0,
+                syrup: 'none'
+            };
+            servingMethod = 'dine-in';
+            paymentMethod = 'card';
+            simplePaymentType = null;
+            pointType = 'none';
+            
+            // 결제 방식 초기화
+            document.querySelectorAll('.payment-method-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector('.payment-method-btn').classList.add('selected');
+            
+            // 이용 방식 초기화
+            document.querySelectorAll('.serving-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector('.serving-btn').classList.add('selected');
+            
+            // 포인트 초기화
+            document.querySelectorAll('.point-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelectorAll('.point-btn')[2].classList.add('selected'); // 적립 안 함
+            document.getElementById('phoneInputBox').classList.add('hidden');
+            document.getElementById('pointSuccessMessage').classList.remove('show');
+            
+            updateOrderSummary();
+        }
+
+        // 초기화
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenuGrid('all');
+            updateOrderSummary();
+        });
+    </script>
+</body>
+</html>
